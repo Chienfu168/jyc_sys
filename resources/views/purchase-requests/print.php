@@ -126,6 +126,15 @@ ob_start();
             </div>
         <?php endforeach; ?>
     </section>
+    <section class="purchase-signature-grid purchase-signature-grid--accounting">
+        <?php $accountingStep = purchase_print_accounting_step(); ?>
+        <div class="purchase-signature-box">
+            <span><?= e($accountingStep['role']) ?></span>
+            <small><?= e($accountingStep['department']) ?></small>
+            <div class="purchase-signature-stamp" aria-hidden="true"></div>
+            <strong><?= e($accountingStep['name'] !== '' ? $accountingStep['name'] : '　') ?></strong>
+        </div>
+    </section>
 </section>
 
 <?php
@@ -243,18 +252,18 @@ function purchase_print_procurement_owner(array $request, string $supervisingDep
     return '採購承辦';
 }
 
+/**
+ * 主要簽核流程:申請人→採購承辦→主管部門→執行長,金額達 5 萬元以上
+ * (與頁面上方「仍送由董事長核准」提示同一門檻)才附加董事長一欄。
+ * 會計為另行留存簽章用途,不計入此主流程,見 purchase_print_accounting_step()。
+ */
 function purchase_print_signature_steps(array $request, array $profile, string $supervisingDepartment, string $procurementOwner): array
 {
-    return [
+    $steps = [
         [
             'role' => '申請人',
             'department' => (string) ($request['request_unit'] ?? ''),
             'name' => (string) ($request['requester_name'] ?? ''),
-        ],
-        [
-            'role' => '主管部門',
-            'department' => $supervisingDepartment,
-            'name' => '',
         ],
         [
             'role' => '採購承辦',
@@ -262,8 +271,8 @@ function purchase_print_signature_steps(array $request, array $profile, string $
             'name' => '',
         ],
         [
-            'role' => '會計',
-            'department' => '財務會計',
+            'role' => '主管部門',
+            'department' => $supervisingDepartment,
             'name' => '',
         ],
         [
@@ -271,11 +280,26 @@ function purchase_print_signature_steps(array $request, array $profile, string $
             'department' => '',
             'name' => (string) ($profile['executive_director'] ?? ''),
         ],
-        [
+    ];
+
+    if ((float) ($request['total_amount'] ?? 0) >= 50000) {
+        $steps[] = [
             'role' => '董事長',
             'department' => '',
             'name' => (string) ($profile['representative'] ?? ''),
-        ],
+        ];
+    }
+
+    return $steps;
+}
+
+/** 會計簽章留存欄:僅供會計核對匯款後簽章存查,另起一行、不列入核准流程。 */
+function purchase_print_accounting_step(): array
+{
+    return [
+        'role' => '會計',
+        'department' => '簽章留存',
+        'name' => '',
     ];
 }
 
