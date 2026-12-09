@@ -3157,12 +3157,19 @@ textarea:focus {
 
 .purchase-signature-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(92px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
     gap: 0;
     margin-top: 18px;
     border-top: 1px solid var(--line);
     border-left: 1px solid var(--line);
     break-inside: avoid;
+}
+
+/* 會計簽章留存欄另起一行,寬度與主流程欄位一致,但不隨行寬撐滿 */
+.purchase-signature-grid--accounting {
+    grid-template-columns: minmax(92px, 160px);
+    margin-top: 0;
+    border-top: none;
 }
 
 .purchase-signature-box {
@@ -3855,9 +3862,14 @@ textarea:focus {
     }
 
     .purchase-signature-grid {
-        grid-template-columns: repeat(6, minmax(72px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
         margin-top: 12px;
         break-inside: avoid;
+    }
+
+    .purchase-signature-grid--accounting {
+        grid-template-columns: minmax(72px, 140px);
+        margin-top: 0;
     }
 
     .purchase-signature-box {
