@@ -302,6 +302,25 @@ function foundation_seal_data_uri(): ?string
     return $value = 'data:' . $mime . ';base64,' . base64_encode($data);
 }
 
+/**
+ * 經費預算表備註欄若提及「工作計畫」(如「詳見115年度工作計畫」),
+ * 自動轉為可點擊連結,直接前往對應年度的工作計畫彙總列印頁,
+ * 供審查時交叉核對業務費與工作計畫金額是否一致,不需再手動查找。
+ */
+function annual_budget_comparison_note_html(string $note, int $fiscalYear): string
+{
+    $note = trim($note);
+    if ($note === '') {
+        return '';
+    }
+    if (!str_contains($note, '工作計畫')) {
+        return e($note);
+    }
+
+    $url = '/work-plans/annual-print?year=' . roc_year($fiscalYear);
+    return '<a href="' . e($url) . '" target="_blank" rel="noopener">' . e($note) . '</a>';
+}
+
 /** 目前登入者的使用者編號(未登入為 0)。 */
 function current_user_id(): int
 {
