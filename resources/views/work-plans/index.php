@@ -8,6 +8,7 @@ ob_start();
             <input type="number" name="year" min="1" max="2100" value="<?= e((string) roc_year($year)) ?>">
             <button class="btn" type="submit">查詢</button>
         </form>
+        <a class="btn" href="/work-plans/annual-print?year=<?= e((string) roc_year($year)) ?>">年度工作計畫彙總列印</a>
         <?php if (\App\Core\Permission::can('work_plans.manage')): ?>
             <a class="btn primary" href="/work-plans/create">新增工作計畫</a>
         <?php endif; ?>

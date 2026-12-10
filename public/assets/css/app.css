@@ -2515,6 +2515,36 @@ textarea:focus {
     font-weight: 700;
 }
 
+/* 年度工作計畫彙總列印:分類標題列(含小計)與總計列加粗、淺底呼應主管機關格式 */
+.work-plan-annual-table {
+    table-layout: fixed;
+}
+
+.work-plan-annual-table th,
+.work-plan-annual-table td {
+    word-break: break-word;
+}
+
+/* 執行期間起訖欄位改用精簡日期,固定不換行,避免窄欄位逐字斷行 */
+.work-plan-annual-table .wpa-date {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.work-plan-annual-table .wpa-category td {
+    font-weight: 700;
+    background: #f6f8f7;
+}
+
+.work-plan-annual-table .wpa-total th {
+    font-weight: 700;
+    background: #f6f8f7;
+}
+
+.work-plan-annual-intro p {
+    margin: 2px 0;
+}
+
 /* 收支營運表:段落標題、合計與稅前/稅後賸餘列 */
 .operating-statement-table .os-section td {
     font-weight: 700;
