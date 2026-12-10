@@ -20,6 +20,11 @@
                 <input type="text" name="department" value="<?= e((string) old('department', $plan['department'] ?? '')) ?>">
             </label>
             <label>
+                <span>分類(年度彙總列印用)</span>
+                <input type="text" name="category" value="<?= e((string) old('category', $plan['category'] ?? '')) ?>" placeholder="如：深耕教育計畫">
+                <small class="field-hint">填寫後,於「年度工作計畫彙總列印」會依此分類分組並加總小計；留空則不分組,依序列於彙總表最後。</small>
+            </label>
+            <label>
                 <span>負責人</span>
                 <input type="text" name="owner_name" value="<?= e((string) old('owner_name', $plan['owner_name'] ?? '')) ?>">
             </label>

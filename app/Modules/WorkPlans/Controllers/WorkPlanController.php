@@ -45,6 +45,89 @@ final class WorkPlanController extends Controller
         ]);
     }
 
+    /**
+     * 年度工作計畫彙總列印:將選定年度內所有工作計畫彙整成一份文件,
+     * 比照主管機關(教育局)規範格式陳報。有填寫「分類」者依分類分組並
+     * 加總小計(以 A、B、C…字母標示,依分類首次出現順序排列);未填寫
+     * 分類者則依序列於彙總表最後,不分組、不計小計列。
+     */
+    public function annualPrint(): void
+    {
+        $this->requirePermission('work_plans.view');
+
+        $year = normalize_fiscal_year($_GET['year'] ?? date('Y'));
+        if ($year < 1912 || $year > 2100) {
+            $year = (int) date('Y');
+        }
+
+        $stmt = Database::pdo()->prepare(
+            'SELECT work_plans.*, COALESCE(item_totals.budget_total, 0) AS budget_total
+             FROM work_plans
+             LEFT JOIN (
+                SELECT work_plan_id, SUM(budget_amount) AS budget_total
+                FROM work_plan_items
+                GROUP BY work_plan_id
+             ) AS item_totals ON item_totals.work_plan_id = work_plans.id
+             WHERE work_plans.fiscal_year = :year
+             ORDER BY work_plans.period_start, work_plans.id'
+        );
+        $stmt->execute(['year' => $year]);
+        $plans = $stmt->fetchAll();
+
+        $this->render('work-plans.annual-print', [
+            'title' => roc_year($year) . ' 年度工作計畫',
+            'section' => '主管機關核備',
+            'active' => 'work-plans',
+            'year' => $year,
+            'rows' => $this->groupPlansByCategory($plans),
+            'grandTotal' => array_sum(array_map(static fn (array $p): float => (float) $p['budget_total'], $plans)),
+            'profile' => foundation_profile(),
+        ]);
+    }
+
+    /**
+     * 將計畫依「分類」分組:有分類者依分類首次出現順序分組並加總小計,
+     * 無分類者原序排列於最後,不分組。
+     *
+     * @param array<int, array<string, mixed>> $plans
+     * @return array<int, array{type: string, letter?: string, label?: string, subtotal?: float, plan?: array<string, mixed>}>
+     */
+    private function groupPlansByCategory(array $plans): array
+    {
+        $grouped = [];
+        $ungrouped = [];
+        foreach ($plans as $plan) {
+            $category = trim((string) ($plan['category'] ?? ''));
+            if ($category === '') {
+                $ungrouped[] = $plan;
+                continue;
+            }
+            $grouped[$category][] = $plan;
+        }
+
+        $rows = [];
+        $letters = range('A', 'Z');
+        $index = 0;
+        foreach ($grouped as $category => $members) {
+            $letter = $letters[$index] ?? (string) ($index + 1);
+            $index++;
+            $rows[] = [
+                'type' => 'category',
+                'letter' => $letter,
+                'label' => $category,
+                'subtotal' => array_sum(array_map(static fn (array $p): float => (float) $p['budget_total'], $members)),
+            ];
+            foreach ($members as $plan) {
+                $rows[] = ['type' => 'plan', 'plan' => $plan];
+            }
+        }
+        foreach ($ungrouped as $plan) {
+            $rows[] = ['type' => 'plan', 'plan' => $plan];
+        }
+
+        return $rows;
+    }
+
     public function create(): void
     {
         $this->requirePermission('work_plans.manage');
@@ -59,6 +142,7 @@ final class WorkPlanController extends Controller
                 'plan_code' => '',
                 'title' => roc_year($year) . ' 年度工作計畫',
                 'department' => '',
+                'category' => '',
                 'owner_name' => auth()->user()['name'] ?? '',
                 'period_start' => $year . '-01-01',
                 'period_end' => $year . '-12-31',
@@ -84,9 +168,9 @@ final class WorkPlanController extends Controller
             Database::pdo()->beginTransaction();
             Database::pdo()->prepare(
                 'INSERT INTO work_plans
-                 (fiscal_year, plan_code, title, department, owner_name, period_start, period_end, objective, target_audience, service_area, expected_outcomes, performance_indicators, status, notes, created_by, created_at, updated_at)
+                 (fiscal_year, plan_code, title, department, category, owner_name, period_start, period_end, objective, target_audience, service_area, expected_outcomes, performance_indicators, status, notes, created_by, created_at, updated_at)
                  VALUES
-                 (:fiscal_year, :plan_code, :title, :department, :owner_name, :period_start, :period_end, :objective, :target_audience, :service_area, :expected_outcomes, :performance_indicators, :status, :notes, :created_by, :created_at, :updated_at)'
+                 (:fiscal_year, :plan_code, :title, :department, :category, :owner_name, :period_start, :period_end, :objective, :target_audience, :service_area, :expected_outcomes, :performance_indicators, :status, :notes, :created_by, :created_at, :updated_at)'
             )->execute($this->payload() + [
                 'created_by' => auth()->user()['id'] ?? null,
                 'created_at' => now(),
@@ -170,6 +254,7 @@ final class WorkPlanController extends Controller
                      plan_code = :plan_code,
                      title = :title,
                      department = :department,
+                     category = :category,
                      owner_name = :owner_name,
                      period_start = :period_start,
                      period_end = :period_end,
@@ -303,6 +388,7 @@ final class WorkPlanController extends Controller
             'plan_code' => trim((string) ($_POST['plan_code'] ?? '')),
             'title' => trim((string) $_POST['title']),
             'department' => trim((string) ($_POST['department'] ?? '')),
+            'category' => trim((string) ($_POST['category'] ?? '')) ?: null,
             'owner_name' => trim((string) ($_POST['owner_name'] ?? '')),
             'period_start' => $this->dateOrNull('period_start'),
             'period_end' => $this->dateOrNull('period_end'),

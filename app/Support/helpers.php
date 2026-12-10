@@ -366,6 +366,8 @@ function signature_chain(?string $context = null): array
         'donations' => [['經手人', ''], ['會計', ''], ['執行長', $exec], ['董事長', $rep]],
         // 業務推動:經單位主管。
         'work-plans' => $affairs,
+        // 年度工作計畫彙總列印(陳報主管機關用):比照範本僅列製表人／執行長／董事長三關。
+        'work-plans-annual' => [['製表人', ''], ['執行長', $exec], ['董事長', $rep]],
         'activities' => $affairs,
         'projects' => $affairs,
         'calendar' => $affairs,
