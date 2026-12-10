@@ -91,7 +91,7 @@ ob_start();
                     <td class="amount"><?= e(number_format((float) $item['amount'], 0)) ?></td>
                     <td class="amount"><?= e(number_format((float) ($item['previous_amount'] ?? 0), 0)) ?></td>
                     <td class="amount"><?= e(number_format($variance, 0)) ?></td>
-                    <td><?= e((string) (($item['comparison_note'] ?? '') ?: ($item['notes'] ?? ''))) ?></td>
+                    <td><?= annual_budget_comparison_note_html((string) (($item['comparison_note'] ?? '') ?: ($item['notes'] ?? '')), (int) $budget['fiscal_year']) ?></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (!$items): ?>

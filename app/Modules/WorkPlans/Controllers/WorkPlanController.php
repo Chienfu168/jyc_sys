@@ -82,7 +82,28 @@ final class WorkPlanController extends Controller
             'rows' => $this->groupPlansByCategory($plans),
             'grandTotal' => array_sum(array_map(static fn (array $p): float => (float) $p['budget_total'], $plans)),
             'profile' => foundation_profile(),
+            'relatedBudget' => $this->findRelatedAnnualBudget($year),
         ]);
+    }
+
+    /**
+     * 找出同年度的經費預算表(優先取已核定者,否則取最新一筆),
+     * 供年度工作計畫彙總列印頁連結過去交叉核對業務費金額是否與本文件一致。
+     *
+     * @return array{id: int, title: string}|null
+     */
+    private function findRelatedAnnualBudget(int $year): ?array
+    {
+        $stmt = Database::pdo()->prepare(
+            "SELECT id, title FROM annual_budgets
+             WHERE fiscal_year = :year
+             ORDER BY (status = 'approved') DESC, id DESC
+             LIMIT 1"
+        );
+        $stmt->execute(['year' => $year]);
+        $budget = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $budget ?: null;
     }
 
     /**

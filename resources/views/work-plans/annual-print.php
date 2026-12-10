@@ -13,6 +13,9 @@ ob_start();
         </div>
         <div class="actions">
             <a class="btn" href="/work-plans?year=<?= e((string) roc_year($year)) ?>">返回列表</a>
+            <?php if ($relatedBudget): ?>
+                <a class="btn" href="/annual-budgets/<?= e((string) $relatedBudget['id']) ?>">查看同年度經費預算表</a>
+            <?php endif; ?>
             <button class="btn primary" type="button" onclick="window.print()">列印 / 另存 PDF</button>
         </div>
     </div>

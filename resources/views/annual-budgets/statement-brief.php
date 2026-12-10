@@ -54,9 +54,9 @@ ob_start();
             </tr>
             </thead>
             <tbody>
-            <?php render_statement_brief_section('income', '收益', $statement); ?>
+            <?php render_statement_brief_section('income', '收益', $statement, (int) $budget['fiscal_year']); ?>
             <?php render_statement_brief_total('收益合計', $statement['income']); ?>
-            <?php render_statement_brief_section('expense', '費損', $statement); ?>
+            <?php render_statement_brief_section('expense', '費損', $statement, (int) $budget['fiscal_year']); ?>
             <?php render_statement_brief_total('費損合計', $statement['expense']); ?>
             <?php render_statement_brief_total('本期稅前賸餘(短絀)', $statement['balance']); ?>
             <tr>
@@ -99,7 +99,7 @@ ob_start();
  * 僅略過「節」層級(gov_level5 有值)的明細列、少輸出一欄節。各小計/合計金額取自
  * $statement 既有彙總(未重新計算),故與完整版數字必然一致。
  */
-function render_statement_brief_section(string $type, string $label, array $statement): void
+function render_statement_brief_section(string $type, string $label, array $statement, int $fiscalYear): void
 {
     // 款：區段標題列(收益／費損),不含金額。
     echo '<tr class="statement-section"><td>' . ($type === 'income' ? '1' : '2') . '</td><td colspan="3"></td><td>' . e($label) . '</td><td colspan="5"></td></tr>';
@@ -132,7 +132,7 @@ function render_statement_brief_section(string $type, string $label, array $stat
             echo '<td class="amount">' . e(statement_brief_money($item['previous_amount'] ?? 0)) . '</td>';
             echo '<td class="amount">' . e(statement_brief_money($item['variance_amount'])) . '</td>';
             echo '<td class="amount">' . e(statement_brief_rate($item['variance_rate'])) . '</td>';
-            echo '<td>' . e((string) (($item['comparison_note'] ?? '') ?: ($item['notes'] ?? ''))) . '</td>';
+            echo '<td>' . annual_budget_comparison_note_html((string) (($item['comparison_note'] ?? '') ?: ($item['notes'] ?? '')), $fiscalYear) . '</td>';
             echo '</tr>';
         }
 
