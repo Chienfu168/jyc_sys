@@ -25,6 +25,9 @@ ob_start();
             <a class="btn" href="/annual-budgets">返回列表</a>
             <a class="btn primary" href="/annual-budgets/<?= e((string) $budget['id']) ?>/statement">經費預算表(完整版)</a>
             <a class="btn" href="/annual-budgets/<?= e((string) $budget['id']) ?>/statement-brief">經費預算表(核備精簡版)</a>
+            <?php if (\App\Core\Permission::can('work_plans.manage')): ?>
+                <a class="btn" href="/work-plans/create?fiscal_year=<?= e((string) roc_year($budget['fiscal_year'])) ?>&category=業務費">新增工作計畫</a>
+            <?php endif; ?>
             <?php if ($canManage): ?>
                 <a class="btn" href="/annual-budgets/<?= e((string) $budget['id']) ?>/duplicate">複製</a>
                 <a class="btn" href="/annual-budgets/<?= e((string) $budget['id']) ?>/edit">編輯</a>
