@@ -153,6 +153,15 @@ final class WorkPlanController extends Controller
     {
         $this->requirePermission('work_plans.manage');
         $year = (int) date('Y');
+        if (isset($_GET['fiscal_year'])) {
+            $requestedYear = normalize_fiscal_year($_GET['fiscal_year']);
+            if ($requestedYear >= 1912 && $requestedYear <= 2100) {
+                $year = $requestedYear;
+            }
+        }
+        // 自經費預算表「新增工作計畫」按鈕帶入分類時,標題留白供填寫具體項目名稱,
+        // 不套用「XX年度工作計畫」這類泛用佔位標題。
+        $category = trim((string) ($_GET['category'] ?? ''));
 
         $this->render('work-plans.create', [
             'title' => '新增工作計畫',
@@ -161,9 +170,9 @@ final class WorkPlanController extends Controller
             'plan' => [
                 'fiscal_year' => $year,
                 'plan_code' => '',
-                'title' => roc_year($year) . ' 年度工作計畫',
+                'title' => $category !== '' ? '' : (roc_year($year) . ' 年度工作計畫'),
                 'department' => '',
-                'category' => '',
+                'category' => $category,
                 'owner_name' => auth()->user()['name'] ?? '',
                 'period_start' => $year . '-01-01',
                 'period_end' => $year . '-12-31',
