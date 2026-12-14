@@ -3469,6 +3469,28 @@ textarea:focus {
     margin: 0;
 }
 
+.statement-explanation {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.statement-explanation-title {
+    margin: 0 0 4px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.statement-explanation ol {
+    margin: 0;
+    padding-left: 1.6em;
+}
+
+.statement-explanation li {
+    margin: 0 0 2px;
+}
+
 @media print {
     @page {
         size: A4;
