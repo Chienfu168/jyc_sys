@@ -3770,7 +3770,10 @@ textarea:focus {
     }
 
     .budget-statement {
-        border: 0;
+        /* critical-css.php 內嵌於 <head> 的 .panel 邊框/陰影規則無列印媒介查詢保護,
+           會在列印時覆蓋本規則(載入順序在後、優先權相同),故需 !important 才能真正移除外框。 */
+        border: 0 !important;
+        box-shadow: none !important;
         padding: 0;
     }
 
