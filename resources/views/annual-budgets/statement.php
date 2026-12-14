@@ -92,6 +92,7 @@ ob_start();
     // 單行核章列(職稱：____),置中並適度間距,不畫用印框。
     $signatureInline = true;
     require base_path('resources/views/shared/signatures.php');
+    require base_path('resources/views/shared/statement-explanation.php');
     ?>
 </section>
 <?php
