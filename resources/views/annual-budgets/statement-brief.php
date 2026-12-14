@@ -31,7 +31,7 @@ ob_start();
                 <th colspan="10">
                     <div class="statement-heading-inner">
                         <div class="sh-foundation"><?= e($profile['foundation_name'] ?? foundation_name()) ?></div>
-                        <div class="sh-report">經費預算表(精簡版)</div>
+                        <div class="sh-report">經費預算表</div>
                         <div class="sh-year">中華民國<?= e((string) roc_year($budget['fiscal_year'])) ?>年度</div>
                         <div class="sh-unit">單位：新臺幣元</div>
                     </div>
