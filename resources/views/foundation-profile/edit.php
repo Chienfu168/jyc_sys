@@ -49,6 +49,11 @@ ob_start();
             <input type="number" name="fiscal_year_start_month" min="1" max="12" value="<?= e((string) old('fiscal_year_start_month', $profile['fiscal_year_start_month'] ?? '1')) ?>">
         </label>
         <label>
+            <span>基本工資(月薪)</span>
+            <input type="number" name="minimum_wage" min="1" step="1" value="<?= e((string) old('minimum_wage', $profile['minimum_wage'] ?? '30900')) ?>">
+            <span class="field-hint">勞動部每年公告之基本工資,供「領款收據」二代健保補充保費說明文字自動引用,調整後僅影響之後新建的收據。</span>
+        </label>
+        <label>
             <span>電話</span>
             <input type="text" name="phone" value="<?= e((string) old('phone', $profile['phone'] ?? '')) ?>">
         </label>

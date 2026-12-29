@@ -37,6 +37,12 @@ final class FoundationProfileController extends Controller
             $month = 1;
         }
 
+        // 基本工資(月薪):供「領款收據」二代健保補充保費說明文字引用,每年可自行調整,不需改程式碼。
+        $minimumWage = (int) ($_POST['minimum_wage'] ?? 0);
+        if ($minimumWage <= 0) {
+            $minimumWage = (int) (foundation_profile()['minimum_wage'] ?? 30900);
+        }
+
         $currentLogo = trim((string) (foundation_profile()['logo_path'] ?? ''));
         $logoPath = $currentLogo !== '' ? $currentLogo : null;
 
@@ -69,9 +75,9 @@ final class FoundationProfileController extends Controller
 
         Database::pdo()->prepare(
             'INSERT INTO foundation_profiles
-             (id, foundation_name, english_name, tax_id, registration_no, competent_authority, approval_date, approval_doc_no, representative, executive_director, undertaker, phone, email, website, logo_path, seal_path, address, mailing_address, mission, service_area, fiscal_year_start_month, updated_by, created_at, updated_at)
+             (id, foundation_name, english_name, tax_id, registration_no, competent_authority, approval_date, approval_doc_no, representative, executive_director, undertaker, phone, email, website, logo_path, seal_path, address, mailing_address, mission, service_area, fiscal_year_start_month, minimum_wage, updated_by, created_at, updated_at)
              VALUES
-             (1, :foundation_name, :english_name, :tax_id, :registration_no, :competent_authority, :approval_date, :approval_doc_no, :representative, :executive_director, :undertaker, :phone, :email, :website, :logo_path, :seal_path, :address, :mailing_address, :mission, :service_area, :fiscal_year_start_month, :updated_by, :created_at, :updated_at)
+             (1, :foundation_name, :english_name, :tax_id, :registration_no, :competent_authority, :approval_date, :approval_doc_no, :representative, :executive_director, :undertaker, :phone, :email, :website, :logo_path, :seal_path, :address, :mailing_address, :mission, :service_area, :fiscal_year_start_month, :minimum_wage, :updated_by, :created_at, :updated_at)
              ON DUPLICATE KEY UPDATE
                foundation_name = VALUES(foundation_name),
                english_name = VALUES(english_name),
@@ -93,6 +99,7 @@ final class FoundationProfileController extends Controller
                mission = VALUES(mission),
                service_area = VALUES(service_area),
                fiscal_year_start_month = VALUES(fiscal_year_start_month),
+               minimum_wage = VALUES(minimum_wage),
                updated_by = VALUES(updated_by),
                updated_at = VALUES(updated_at)'
         )->execute([
@@ -116,6 +123,7 @@ final class FoundationProfileController extends Controller
             'mission' => trim((string) ($_POST['mission'] ?? '')),
             'service_area' => trim((string) ($_POST['service_area'] ?? '')),
             'fiscal_year_start_month' => $month,
+            'minimum_wage' => $minimumWage,
             'updated_by' => auth()->user()['id'] ?? null,
             'created_at' => now(),
             'updated_at' => now(),

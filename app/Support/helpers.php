@@ -194,6 +194,7 @@ function foundation_profile(): array
         'mission' => '',
         'service_area' => '',
         'fiscal_year_start_month' => 1,
+        'minimum_wage' => 30900,
     ];
 
     try {
