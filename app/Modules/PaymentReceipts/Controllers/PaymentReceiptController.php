@@ -12,7 +12,6 @@ use PDO;
 
 final class PaymentReceiptController extends Controller
 {
-    private const DEFAULT_HEALTH_INSURANCE_NOTE = '二代健保補充保費：執行業務收入單次給付未達 20,000 元，免扣補充保費；兼職（非經常性）薪資未達 29,500 元，免扣補充保費；若給付金額超過 1,000 萬元，僅就 1,000 萬元計算補充保費。（補充保費費率：2.11%）';
     private const DEFAULT_PAYMENT_NOTE = '費用匯款與領據處理：所有款項將匯入指定帳戶，請確認帳號正確。未來款項將以匯款憑證作為領據，無需另行簽署紙本收據。';
     private const DEFAULT_TAX_NOTE = '所得稅與補充保費代扣：執行業務收入依法預扣 10% 所得稅；如屬純捐助性質（無對價）款項，則不扣繳所得稅與補充保費。';
 
@@ -604,12 +603,25 @@ final class PaymentReceiptController extends Controller
             'summary' => '',
             'amount' => '',
             'remark' => '',
-            'health_insurance_note' => self::DEFAULT_HEALTH_INSURANCE_NOTE,
+            'health_insurance_note' => $this->defaultHealthInsuranceNote(),
             'payment_note' => self::DEFAULT_PAYMENT_NOTE,
             'tax_note' => self::DEFAULT_TAX_NOTE,
             'appendix_note' => '',
             'status' => 'draft',
         ];
+    }
+
+    /**
+     * 二代健保補充保費說明預設文字:「兼職（非經常性）薪資未達 X 元」門檻取自基金會基本資料的
+     * 「基本工資」設定(勞動部每年公告,可於系統設定調整,不必改程式碼),其餘為穩定不變的稅法門檻。
+     */
+    private function defaultHealthInsuranceNote(): string
+    {
+        $minimumWage = (int) (foundation_profile()['minimum_wage'] ?? 30900);
+
+        return '二代健保補充保費：執行業務收入單次給付未達 20,000 元，免扣補充保費；兼職（非經常性）薪資未達 '
+            . number_format($minimumWage)
+            . ' 元，免扣補充保費；若給付金額超過 1,000 萬元，僅就 1,000 萬元計算補充保費。（補充保費費率：2.11%）';
     }
 
     private function validateReceipt(string $redirectTo, ?int $ignoreId = null): void
