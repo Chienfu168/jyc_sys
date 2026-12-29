@@ -30,13 +30,19 @@ final class MeetingLabel
         };
     }
 
-    /** 出列席角色代碼轉中文身分標籤。 */
+    /**
+     * 出列席角色代碼轉中文身分標籤。role 欄位亦可能是使用者自行輸入的自訂身分文字
+     * (非固定代碼),此時原樣輸出該文字。
+     */
     public static function roleLabel(string $role): string
     {
         return match ($role) {
+            'director' => '董事',
             'chairman' => '董事長',
+            'executive_director' => '執行長',
             'observer' => '列席',
-            default => '董事',
+            '' => '董事',
+            default => $role,
         };
     }
 
