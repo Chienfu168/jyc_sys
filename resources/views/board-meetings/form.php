@@ -208,6 +208,23 @@ ob_start();
 
     setupRepeater('attendee-lines', 'attendee-line-template', 'add-attendee', 0);
     setupRepeater('agenda-lines', 'agenda-line-template', 'add-agenda', 1);
+
+    // 身分選「其他(自行輸入)」時顯示自訂文字欄位;以事件委派綁定於容器,
+    // 新增列(由 template 複製而來)不需另外重新綁定。
+    document.getElementById('attendee-lines')?.addEventListener('change', (event) => {
+        if (!event.target.matches('[data-role-select]')) {
+            return;
+        }
+        const customInput = event.target.closest('label').querySelector('.board-meeting-role-custom');
+        if (!customInput) {
+            return;
+        }
+        const isCustom = event.target.value === '__custom__';
+        customInput.hidden = !isCustom;
+        if (isCustom) {
+            customInput.focus();
+        }
+    });
 })();
 </script>
 </section>

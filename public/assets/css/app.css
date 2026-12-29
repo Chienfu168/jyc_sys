@@ -2640,6 +2640,10 @@ textarea:focus {
     grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) 64px;
 }
 
+.board-meeting-role-custom {
+    margin-top: 6px;
+}
+
 .purchase-detail-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(190px, 260px) auto;

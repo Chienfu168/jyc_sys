@@ -6,7 +6,8 @@ $documentTitle = $type === 'agenda' ? '董事會議議程'
 $sessionTitle = \App\Domain\BoardMeetings\MeetingLabel::sessionTitle((int) $meeting['term_no'], (int) $meeting['session_no']);
 $foundationName = $profile['foundation_name'] ?? foundation_name();
 $directors = array_values(array_filter($attendees, static fn (array $a): bool => in_array($a['role'], ['director', 'chairman'], true)));
-$observers = array_values(array_filter($attendees, static fn (array $a): bool => $a['role'] === 'observer'));
+// 列席:非董事／董事長的出列席人員,涵蓋「列席」「執行長」與自訂身分(如秘書、法律顧問等)。
+$observers = array_values(array_filter($attendees, static fn (array $a): bool => !in_array($a['role'], ['director', 'chairman'], true)));
 // 出席董事:請假者不計入出席,不列於此(與開會通知邀請全體董事的名單語意不同)。
 $directorNames = implode('、', array_map(
     static fn (array $a): string => $a['name'] . ($a['attendance_status'] === 'proxy' ? '(委託出席)' : ''),

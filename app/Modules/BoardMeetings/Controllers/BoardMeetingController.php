@@ -391,7 +391,20 @@ final class BoardMeetingController extends Controller
             if ($name === '') {
                 continue;
             }
-            $role = in_array($row['role'] ?? '', ['director', 'chairman', 'observer'], true) ? (string) $row['role'] : 'director';
+            $roleRaw = (string) ($row['role'] ?? '');
+            if ($roleRaw === '__custom__') {
+                // 身分選「其他(自行輸入)」:以使用者輸入的自訂文字取代,直接存入 role 欄位。
+                $role = trim((string) ($row['role_custom'] ?? ''));
+                if ($role === '') {
+                    $role = 'director';
+                }
+            } elseif (in_array($roleRaw, ['director', 'chairman', 'executive_director', 'observer'], true)) {
+                $role = $roleRaw;
+            } else {
+                // 非預設代碼、也非 __custom__:視為舊資料或直接送入的自訂文字,原樣保留。
+                $role = $roleRaw !== '' ? $roleRaw : 'director';
+            }
+            $role = mb_substr($role, 0, 50);
             $attendanceStatus = in_array($row['attendance_status'] ?? '', ['present', 'leave', 'proxy'], true)
                 ? (string) $row['attendance_status']
                 : 'present';

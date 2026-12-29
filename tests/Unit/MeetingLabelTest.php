@@ -36,7 +36,14 @@ final class MeetingLabelTest extends TestCase
     {
         $this->assertSame('董事', MeetingLabel::roleLabel('director'));
         $this->assertSame('董事長', MeetingLabel::roleLabel('chairman'));
+        $this->assertSame('執行長', MeetingLabel::roleLabel('executive_director'));
         $this->assertSame('列席', MeetingLabel::roleLabel('observer'));
+    }
+
+    public function test_role_label_passes_through_custom_text(): void
+    {
+        $this->assertSame('秘書', MeetingLabel::roleLabel('秘書'));
+        $this->assertSame('董事', MeetingLabel::roleLabel(''));
     }
 
     public function test_attendance_status_labels(): void
