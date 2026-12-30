@@ -19,6 +19,7 @@ html { min-width: 0; overflow-x: hidden; }
 body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
@@ -32,6 +33,7 @@ a { color: inherit; text-decoration: none; }
     grid-template-columns: 300px minmax(0, 1fr);
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 .guest-shell { display: block; }
 .guest-shell .main { width: 100vw; max-width: none; padding: 0; }
@@ -42,6 +44,7 @@ a { color: inherit; text-decoration: none; }
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     background: var(--sidebar);
     color: #ffffff;
     padding: 24px 20px;
@@ -517,6 +520,7 @@ th {
         left: 0;
         width: min(84vw, 320px);
         height: 100vh;
+        height: 100dvh;
         transform: translateX(-100%);
         z-index: 70;
     }
@@ -536,9 +540,26 @@ th {
     .purchase-hero-insight {
         max-width: none;
     }
+    .purchase-detail-actions {
+        justify-content: flex-start;
+    }
     .purchase-field-list div,
     .purchase-narrative-list section {
         grid-template-columns: 1fr;
         gap: 4px;
+    }
+    .purchase-summary-tile strong {
+        font-size: 22px;
+    }
+    .purchase-section-heading {
+        display: block;
+    }
+    /* 本檔案在 <head> 內優先於 app.css 內嵌,若本檔上方已無媒介查詢保護定義相同選擇器,
+       於窄螢幕仍會以相同優先權覆蓋 app.css 的行動版版面(標題列置中、無法正常堆疊),
+       故在此鏡射 app.css 對應的行動版版面規則,避免兩檔案裁定順序衝突。 */
+    .topbar,
+    .account {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
