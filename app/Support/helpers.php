@@ -351,8 +351,9 @@ function owns_record(int|string|null $ownerId): bool
 function signature_chain(?string $context = null): array
 {
     $profile = foundation_profile();
-    $exec = (string) ($profile['executive_director'] ?? '');
-    $rep = (string) ($profile['representative'] ?? '');
+    // 列印簽核欄僅保留職稱與空白框供實體簽名或用印,執行長／董事長不自動帶入姓名。
+    $exec = '';
+    $rep = '';
     $undertaker = (string) ($profile['undertaker'] ?? '');
 
     $finance = [['製表', ''], ['會計', ''], ['執行長', $exec], ['董事長', $rep]];

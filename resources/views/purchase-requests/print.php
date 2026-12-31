@@ -278,7 +278,8 @@ function purchase_print_signature_steps(array $request, array $profile, string $
         [
             'role' => '執行長',
             'department' => '',
-            'name' => (string) ($profile['executive_director'] ?? ''),
+            // 列印簽核欄僅保留空白框供實體簽名或用印,不自動帶入姓名。
+            'name' => '',
         ],
     ];
 
@@ -286,7 +287,7 @@ function purchase_print_signature_steps(array $request, array $profile, string $
         $steps[] = [
             'role' => '董事長',
             'department' => '',
-            'name' => (string) ($profile['representative'] ?? ''),
+            'name' => '',
         ];
     }
 

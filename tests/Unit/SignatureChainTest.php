@@ -60,4 +60,15 @@ final class SignatureChainTest extends TestCase
     {
         $this->assertSame(['承辦', '會計人員', '執行長', '董事長'], $this->labels('something-unknown'));
     }
+
+    public function test_executive_director_and_chairman_names_are_blank(): void
+    {
+        foreach (['leave-requests', 'accounting', 'purchase-requests', 'donations', null] as $context) {
+            foreach (signature_chain($context) as $role) {
+                if (in_array($role['label'], ['執行長', '董事長'], true)) {
+                    $this->assertSame('', $role['name'], $role['label'] . ' 不應自動帶入姓名');
+                }
+            }
+        }
+    }
 }
